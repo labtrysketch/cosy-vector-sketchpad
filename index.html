@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cosy Vector Sketchpad</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="appbar">
+  <h1>✏️ Cosy Vector Sketchpad</h1>
+  <div class="grow"></div>
+  <button id="undoBtn" title="Undo (Ctrl/Cmd+Z)">↶</button>
+  <button id="redoBtn" title="Redo (Ctrl/Cmd+Shift+Z)">↷</button>
+  <label class="btn" title="Import simple SVG paths">📂 Import SVG<input type="file" id="importSvg" accept=".svg,image/svg+xml" hidden></label>
+  <button id="exportSvg" class="primary" title="Export the artboard as SVG">⬇ Export SVG</button>
+</header>
+<div class="controlbar" id="controlbar">
+  <span id="toolName" class="toolname">Selection</span>
+  <label title="Fill">Fill <input type="color" id="fillColor" value="#F4B6B9"></label>
+  <label class="mini"><input type="checkbox" id="fillNone"> none</label>
+  <label title="Stroke">Stroke <input type="color" id="strokeColor" value="#6B4A3A"></label>
+  <label class="mini"><input type="checkbox" id="strokeNone"> none</label>
+  <label>Width <input type="number" id="strokeWidth" value="4" min="0" max="200" step="0.5"></label>
+  <label>Opacity <input type="number" id="opacity" value="100" min="0" max="100" step="5">%</label>
+  <span class="sep"></span>
+  <span id="toolOptions" class="toolopts"></span>
+  <div class="grow"></div>
+  <button id="zoomOut" title="Zoom out (Ctrl/Cmd −)">−</button>
+  <span id="zoomVal">100%</span>
+  <button id="zoomIn" title="Zoom in (Ctrl/Cmd +)">+</button>
+  <button id="zoomFit" title="Fit artboard (Ctrl/Cmd 0)">Fit</button>
+</div>
+<main class="workspace">
+  <nav class="toolbar" id="toolbar" aria-label="Tools"></nav>
+  <section class="stage" id="stage">
+    <svg id="canvas" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <pattern id="pvHatch" width="8" height="8" patternUnits="userSpaceOnUse"><path d="M0 8L8 0" stroke="#E58E96" stroke-width="1"/></pattern>
+      </defs>
+      <rect id="pasteboard" x="-100000" y="-100000" width="200000" height="200000" fill="#EFE6DC"/>
+      <rect id="artboard" x="0" y="0" width="1000" height="1000" fill="#FFFFFF"/>
+      <g id="objs"></g>
+      <g id="preview" pointer-events="none"></g>
+      <g id="overlay"></g>
+    </svg>
+    <div id="hint" class="hint-bubble"></div>
+  </section>
+  <aside class="panels">
+    <details class="panel" open>
+      <summary>Properties · Transform</summary>
+      <div class="grid4">
+        <label>X <input type="number" id="tX" step="1"></label>
+        <label>Y <input type="number" id="tY" step="1"></label>
+        <label>W <input type="number" id="tW" step="1" min="0.1"></label>
+        <label>H <input type="number" id="tH" step="1" min="0.1"></label>
+      </div>
+      <p class="sub">Transform (repeat with Ctrl/Cmd+D)</p>
+      <div class="grid4">
+        <label>Move X <input type="number" id="trDx" value="40" step="1"></label>
+        <label>Move Y <input type="number" id="trDy" value="0" step="1"></label>
+        <label>Rotate° <input type="number" id="trRot" value="0" step="1"></label>
+        <label>Scale % <input type="number" id="trScale" value="100" step="1"></label>
+      </div>
+      <div class="row2"><button id="trApply">Apply</button><button id="trCopy" class="primary">Copy</button></div>
+      <div class="row2"><button id="againBtn" title="Ctrl/Cmd+D">⟳ Transform again</button></div>
+      <p class="sub">Artboard</p>
+      <div class="grid4">
+        <label>W <input type="number" id="abW" value="1000" min="10"></label>
+        <label>H <input type="number" id="abH" value="1000" min="10"></label>
+      </div>
+    </details>
+
+    <details class="panel" open>
+      <summary>Duplicate</summary>
+      <div class="tabs" id="dupTabs"></div>
+      <div id="dupPanes"></div>
+      <label class="chk"><input type="checkbox" id="dupPreview" checked> Live preview</label>
+      <label class="chk"><input type="checkbox" id="dupGroup"> Group result</label>
+      <button id="dupApply" class="primary wide">✨ Apply duplicate</button>
+    </details>
+
+    <details class="panel" open>
+      <summary>Layers</summary>
+      <div id="layers" class="layers"></div>
+      <div class="row2"><button id="layerUp" title="Bring forward (Ctrl/Cmd+])">⬆</button><button id="layerDown" title="Send backward (Ctrl/Cmd+[)">⬇</button><button id="groupBtn" title="Group (Ctrl/Cmd+G)">Group</button><button id="ungroupBtn" title="Ungroup (Ctrl/Cmd+Shift+G)">Ungroup</button></div>
+    </details>
+  </aside>
+</main>
+<footer class="status" id="status">Ready.</footer>
+<div id="toast"></div>
+<script src="geom.js"></script>
+<script src="core.js"></script>
+<script src="manifest.js"></script>
+</body>
+</html>
