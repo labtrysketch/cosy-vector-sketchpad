@@ -40,7 +40,7 @@
         <pattern id="pvHatch" width="8" height="8" patternUnits="userSpaceOnUse"><path d="M0 8L8 0" stroke="#E58E96" stroke-width="1"/></pattern>
       </defs>
       <rect id="pasteboard" x="-100000" y="-100000" width="200000" height="200000" fill="#EFE6DC"/>
-      <rect id="artboard" x="0" y="0" width="1000" height="1000" fill="#FFFFFF"/>
+      <rect id="artboard" x="0" y="0" width="2000" height="2000" fill="#FFFFFF"/>
       <g id="objs"></g>
       <g id="preview" pointer-events="none"></g>
       <g id="overlay"></g>
@@ -66,9 +66,19 @@
       <div class="row2"><button id="trApply">Apply</button><button id="trCopy" class="primary">Copy</button></div>
       <div class="row2"><button id="againBtn" title="Ctrl/Cmd+D">⟳ Transform again</button></div>
       <p class="sub">Artboard</p>
-      <div class="grid4">
-        <label>W <input type="number" id="abW" value="1000" min="10"></label>
-        <label>H <input type="number" id="abH" value="1000" min="10"></label>
+      <div class="ab-row">
+        <label>Size
+          <select id="abPreset" title="Artboard size presets">
+            <option value="2000x2000" selected>2000×2000 (pattern)</option>
+            <option value="3600x3600">3600×3600 (premium print)</option>
+            <option value="1000x1000">1000×1000</option>
+            <option value="512x512">512×512 (icon)</option>
+            <option value="256x256">256×256 (icon)</option>
+            <option value="custom">Custom</option>
+          </select>
+        </label>
+        <label>W <input type="number" id="abW" value="2000" min="10"></label>
+        <label>H <input type="number" id="abH" value="2000" min="10"></label>
       </div>
     </details>
 

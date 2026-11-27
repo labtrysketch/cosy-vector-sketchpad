@@ -38,7 +38,11 @@ $('opacity').addEventListener('change', e => CVS.setStyle('opacity', Math.max(0,
   const sx = b.w ? Math.max(0.1, num('tW')) / b.w : 1, sy = b.h ? Math.max(0.1, num('tH')) / b.h : 1;
   const m = G.mul(G.T(num('tX') - b.x, num('tY') - b.y), G.S(sx, sy, b.x, b.y)); sel.forEach(o => G.applyMat(o, m)); CVS.commit();
 }));
-['abW', 'abH'].forEach(id => $(id).addEventListener('change', () => { S.ab = { w: Math.max(10, CVS.num('abW')), h: Math.max(10, CVS.num('abH')) }; CVS.render(); }));
+['abW', 'abH'].forEach(id => $(id).addEventListener('change', () => { CVS.setArtboard(CVS.num('abW'), CVS.num('abH')); }));
+$('abPreset').addEventListener('change', () => {
+  const v = $('abPreset').value; if (v === 'custom') return;
+  const [w, h] = v.split('x').map(Number); CVS.setArtboard(w, h, { fit: true });
+});
 const panelOp = copy => { const s = CVS.num('trScale') / 100 || 1; CVS.runOp({ dx: CVS.num('trDx'), dy: CVS.num('trDy'), rot: CVS.num('trRot'), sx: s, sy: s, fx: 0.5, fy: 0.5, copy }); CVS.setLastOp(S.lastOp); };
 $('trApply').onclick = () => panelOp(false); $('trCopy').onclick = () => panelOp(true); $('againBtn').onclick = CVS.transformAgain;
 $('layers').addEventListener('click', e => {
@@ -126,7 +130,13 @@ window.addEventListener('resize', () => { CVS.applyView(); CVS.render(); });
 if (window.ResizeObserver) { let rq = 0; new ResizeObserver(() => { cancelAnimationFrame(rq); rq = requestAnimationFrame(() => CVS.applyView()); }).observe(document.getElementById('canvas')); }
 
 /* restore the autosaved document (file/autosave.js); the little demo heart only appears when nothing is saved */
-CVS.demoDoc = () => { S.objs.push(CVS.makeObj(G.parseD('M500 640 C430 590 360 540 360 470 C360 420 400 390 440 390 C470 390 490 410 500 430 C510 410 530 390 560 390 C600 390 640 420 640 470 C640 540 570 590 500 640 Z'), 'Heart')); };
+CVS.demoDoc = () => {
+  const o = CVS.makeObj(G.parseD('M500 640 C430 590 360 540 360 470 C360 420 400 390 440 390 C470 390 490 410 500 430 C510 410 530 390 560 390 C600 390 640 420 640 470 C640 540 570 590 500 640 Z'), 'Heart');
+  // the path was drawn for a 1000×1000 board; scale it with the current artboard so it stays centred
+  const sx = (S.ab.w || 1000) / 1000, sy = (S.ab.h || 1000) / 1000;
+  if (sx !== 1 || sy !== 1) G.applyMat(o, G.S(sx, sy, 0, 0));
+  S.objs.push(o);
+};
 const start = doc => {
   let restored = false;
   if (doc && CVS.applyDoc) { try { restored = CVS.applyDoc(doc, { boot: true }); } catch (err) { console.warn('Could not restore the saved drawing', err); S.objs = []; } }

@@ -7,7 +7,7 @@ A personal vector editor with a simplified Illustrator-style layout. It's plain 
 ## Layout
 - **Left:** a vertical toolbar, built from the tool registry, with the Fill & Stroke widget at the bottom.
 - **Top:** a control bar with the tool name, fill, stroke, width, opacity, the tool's own options, and zoom.
-- **Centre:** an SVG artboard on a pasteboard.
+- **Centre:** an SVG artboard on a pasteboard. New and blank documents default to **2000×2000** (a good listing size for patterns). The Artboard panel has presets for 3600×3600 (premium print), 1000×1000, and 512 or 256 icons. Autosaved drawings keep the size they were saved with.
 - **Right:** panels for Properties/Transform, Align, Symbols, Duplicate (Linear, Grid, Radial, Step, Offset) and Layers.
 - **Rulers** (Ctrl/Cmd+R) along the top and left of the canvas.
 

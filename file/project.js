@@ -70,6 +70,7 @@ CVS.newDocument = (ask = true) => {
   S.objs = []; S.sel.clear(); S.psel.clear(); S.lastOp = null; if (S.guides) S.guides.length = 0;
   if (S.layers) { S.layers = [{ id: 'L1', name: 'Layer 1', hidden: false, locked: false, open: true }]; S.activeLayer = 'L1'; }
   handle = null; S.docName = 'cosy-vector-sketch';
+  CVS.setArtboard(CVS.DEFAULT_AB.w, CVS.DEFAULT_AB.h);
   CVS.commit(); CVS.fit(); CVS.toast('New document ✨'); return true;
 };
 CVS.exportSVGFile = () => { CVS.finishText?.(); download(S.docName + '.svg', CVS.exportSVG(), 'image/svg+xml'); CVS.toast('SVG exported 💾'); };

@@ -6,12 +6,35 @@
 const G = window.VG, $ = id => document.getElementById(id);
 const S = {
   objs: [], sel: new Set(), psel: new Set(), tool: null,
-  view: { x: -60, y: -60, z: 0.6 }, ab: { w: 1000, h: 1000 },
+  view: { x: -80, y: -80, z: 0.3 }, ab: { w: 2000, h: 2000 },
   style: { fill: '#F4B6B9', stroke: '#6B4A3A', sw: 4, opacity: 1 },
   lastOp: null, dupType: null, drag: null, clip: null, pick: null, spaceDown: false,
 };
 let idc = 1, gidc = 1;
 const CVS = window.CVS = { S, G, $, tools: [], dups: [] };
+
+CVS.DEFAULT_AB = { w: 2000, h: 2000 };
+CVS.AB_PRESETS = [
+  { w: 2000, h: 2000, label: '2000×2000 (pattern)' },
+  { w: 3600, h: 3600, label: '3600×3600 (premium print)' },
+  { w: 1000, h: 1000, label: '1000×1000' },
+  { w: 512, h: 512, label: '512×512 (icon)' },
+  { w: 256, h: 256, label: '256×256 (icon)' },
+];
+CVS.syncAbPreset = () => {
+  const sel = $('abPreset'); if (!sel) return;
+  const key = Math.round(S.ab.w) + 'x' + Math.round(S.ab.h);
+  const hit = CVS.AB_PRESETS.some(p => p.w + 'x' + p.h === key);
+  if (hit) sel.value = key;
+  else if ([...sel.options].some(o => o.value === 'custom')) sel.value = 'custom';
+};
+CVS.setArtboard = (w, h, { fit = false } = {}) => {
+  S.ab = { w: Math.max(10, +w || CVS.DEFAULT_AB.w), h: Math.max(10, +h || CVS.DEFAULT_AB.h) };
+  if ($('abW')) $('abW').value = S.ab.w;
+  if ($('abH')) $('abH').value = S.ab.h;
+  CVS.syncAbPreset();
+  if (fit) CVS.fit(); else CVS.render();
+};
 
 /* ---------- small helpers ---------- */
 CVS.toast = m => { const t = $('toast'); t.textContent = m; t.classList.add('show'); clearTimeout(CVS.toast.t); CVS.toast.t = setTimeout(() => t.classList.remove('show'), 2200); };

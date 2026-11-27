@@ -33,7 +33,7 @@ CVS.applyDoc = (d, { boot = false } = {}) => {
   else if (S.layers) { S.layers = S.layers.slice(0, 1); S.layers[0].hidden = S.layers[0].locked = false; S.objs.forEach(o => o.layer = S.layers[0].id); S.activeLayer = S.layers[0].id; }
   CVS.normalizeLayers?.();
   S.sel.clear(); S.psel.clear(); S.lastOp = null;
-  if (d.ab && d.ab.w > 0 && d.ab.h > 0) { S.ab = { w: +d.ab.w, h: +d.ab.h }; $('abW').value = S.ab.w; $('abH').value = S.ab.h; }
+  if (d.ab && d.ab.w > 0 && d.ab.h > 0) { S.ab = { w: +d.ab.w, h: +d.ab.h }; $('abW').value = S.ab.w; $('abH').value = S.ab.h; CVS.syncAbPreset(); }
   if (S.guides) { S.guides.length = 0; (d.guides || []).forEach(g => (g.axis === 'x' || g.axis === 'y') && isFinite(g.v) && S.guides.push({ axis: g.axis, v: +g.v })); }
   if (d.style) Object.assign(S.style, d.style);
   if (d.fsActive) S.fsActive = d.fsActive;
