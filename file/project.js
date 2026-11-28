@@ -92,6 +92,9 @@ const ITEMS = [
   { id: 'file-save-as', label: 'Save as…', key: K('S', true), run: () => CVS.saveProject(true) },
   { id: 'file-import', label: 'Import SVG…', key: '', run: () => $('importSvg').click() },
   { id: 'file-export', label: 'Export SVG', key: '', run: () => CVS.exportSVGFile() },
+  { id: 'file-export-sel', label: 'Export selection…', key: '', run: () => CVS.exportSelection() },
+  { id: 'file-export-objects', label: 'Export each object…', key: '', run: () => CVS.exportEachObject() },
+  { id: 'file-export-layers', label: 'Export each layer…', key: '', run: () => CVS.exportEachLayer() },
 ];
 CVS.onBoot(() => {
   const wrap = document.createElement('div'); wrap.className = 'filemenu';

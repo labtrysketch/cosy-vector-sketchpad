@@ -132,6 +132,7 @@ input[type=color]{width:34px;height:24px;border:2px solid #EBD9CB;border-radius:
 .filemenu-list button{display:flex;justify-content:space-between;gap:16px;border:0;border-radius:10px;text-align:left;padding:6px 10px;background:transparent}
 .filemenu-list button:hover{background:#FDEFEF}
 .filemenu-list kbd{font-family:var(--font);font-size:11.5px;color:var(--cocoa-l)}
+.filemenu-sep{height:2px;background:#F6E9DD;margin:4px 6px;border-radius:2px}
 .type-edit.tp-edit{color:var(--cocoa);background:rgba(255,253,249,.96);border:2px solid #4FA3E0;border-radius:10px;outline:none;padding:0 10px;box-shadow:0 4px 14px rgba(107,74,58,.15)}
 .type-edit.tp-edit::selection{color:var(--cocoa)}
 .type-edit.tp-edit::placeholder{color:var(--cocoa-l)}

@@ -54,6 +54,7 @@ window.CVS_MANIFEST = [
   // files: autosave + restore, project Save/Open/New, SVG import (paths + live text)
   'file/autosave.js',
   'file/svg-import.js',
+  'file/export-pieces.js',  // export selection / each object or layer, select whole object
   'file/project.js',
   'panels/object-menu.js',     // Object ▾ menu (sticker outline, type on a path, outlines…)
   'actions/pathfinder.js',     // Pathfinder panel: Unite, Minus Front, Intersect, Exclude, Divide, Trim, Merge, Crop, Outline, Minus Back
