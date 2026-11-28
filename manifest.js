@@ -1,6 +1,7 @@
 /* Tool & feature manifest — to add a tool or duplicate feature, drop a file in tools/ or duplicates/
    and add ONE line here. Files load in order (classic scripts, so it still works from file://). */
 window.CVS_MANIFEST = [
+  'app-links.js',              // header links to the tile maker and pattern checker
   // right-click menu (registry + built-in items); load before tools so tools can add items
   'contextmenu.js',
   // libraries + support modules

@@ -3,6 +3,7 @@
 A personal vector editor with a simplified Illustrator-style layout. It's plain HTML/CSS/JS, has no build step, and works opened straight from disk (`index.html`) or hosted as static files. The interface font (Fredoka) loads from Google Fonts, with rounded system fonts as the fallback. The Type tool's fonts are bundled in `fonts/`.
 
 **Live:** [https://cosy-vector-sketchpad.vercel.app](https://cosy-vector-sketchpad.vercel.app)
+Sister apps (header, open in a new tab): [Cosy Tile Pattern Maker](https://smile-tile.vercel.app) and [Cosy Pattern Checker](https://cosy-pattern-checker.vercel.app).
 
 ## Layout
 - **Left:** a vertical toolbar, built from the tool registry, with the Fill & Stroke widget at the bottom.

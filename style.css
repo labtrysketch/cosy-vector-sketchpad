@@ -6,6 +6,9 @@ body{display:flex;flex-direction:column}
 .appbar{display:flex;align-items:center;gap:8px;padding:8px 14px;background:linear-gradient(90deg,#FDE3E2,#F1F6EC)}
 h1{margin:0;font-size:20px;font-weight:700}
 .grow{flex:1}
+.app-links{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.app-links a{font-size:12.5px;color:var(--cocoa);text-decoration:none;background:#fff;border:2px solid #EBD9CB;border-radius:999px;padding:3px 10px;white-space:nowrap}
+.app-links a:hover{background:#FDEFEF}
 button,.btn{font-family:var(--font);font-size:13.5px;color:var(--cocoa);background:#fff;border:2px solid #EBD9CB;border-radius:999px;padding:4px 11px;cursor:pointer}
 button:hover,.btn:hover{background:#FDEFEF}
 button:disabled{opacity:.4;cursor:default}
