@@ -184,3 +184,10 @@ Corners keep their exact position and stay sharp. The popover shows before → a
 - Path text is single-line. Text longer than an open path runs on past its end; on a closed path it wraps round.
 - Sticker outline is traced from a raster up to 900 px across, so very fine details smaller than about 1/900 of the artwork are smoothed over.
 - Pathfinder ignores strokes when computing shapes (like Illustrator, it works on fills). Outline uses a 1 px stroke for the segments. Merge only joins same-colour pieces that actually touch or overlap.
+
+## Colouring-book makers (Mandala · Ring patterns · Ornament · PDF)
+All live in the right-hand panel stack above **Duplicate**; each is its own module registered in `manifest.js`.
+- **Mandala maker** (`panels/mandala.js`, `panels/mandala-rings.js`): *Live symmetry* repeats whatever you draw in one slice (6–32 segments, optional mirror, slice/ring guides). *Generate* builds random rings of petals, dots, spikes and scallops (seeded). *Ring tools*: Start new mandala, stamp a ring style, Duplicate/Grow/Shrink ring, Rotate 10°/22.5°/45°, Shrink/Grow pattern, Cleanup lines, Thicker/Thinner stroke. *Bake* turns the live copies into normal objects.
+- **Ring patterns** (`panels/ring-patterns.js`): 28 brush styles wrapped around the selected circle/ellipse as separate editable shapes (count or spacing, size, in/out/on-line).
+- **Ornament maker** (`actions/ornament.js`): round, teardrop, diamond, onion, star silhouettes with automatic cap + hanging loop or bow; symmetric mandala fill, bands, or starburst with tip dots.
+- **Colouring page PDF** (`file/pdf-export.js`, `vendor/jspdf.umd.min.js`): vector PDF 8.5×11 or 8.5×8.5 in, 0.25 in KDP-safe margin, optional bleed (off), single-sided blank pages, minimum line weight, page list for batch export.
