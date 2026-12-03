@@ -47,6 +47,7 @@ window.CVS_MANIFEST = [
   'duplicates/radial.js',
   'duplicates/step-repeat.js',
   'duplicates/offset-path.js',
+  'panels/dup-preview.js',     // Show duplicate preview: off by default, Shift+P, remembered
   // actions (menu items / panel buttons)
   'actions/simplify-path.js',
   'actions/fill-stroke.js',    // fill/stroke widget: X, Shift+X, D, /

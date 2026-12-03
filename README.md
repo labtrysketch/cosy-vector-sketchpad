@@ -26,6 +26,7 @@ Sister apps (header, open in a new tab): [Cosy Tile Pattern Maker](https://smile
 | \ | **Line Segment**: drag a straight line. Shift snaps to 45°, Alt draws from the centre |
 | T | **Type**: click to place text and type straight onto the canvas, click text to edit it (or double-click it with V). Font, size and fill are in the control bar, and **Load font…** adds your own TTF/OTF/WOFF. Esc or Ctrl/Cmd+Enter finishes |
 | Shift+T | **Type on a Path**: click any path (circle, curve, shape) and type: the words follow it, like curved sticker text. Click the bottom of a circle and it flips inside automatically so it still reads left to right. Click empty canvas for **Arc text** with an adjustable **Bend**. Spacing, Align start/centre/end, Flip and Bend are in the control bar; drag the ● handle to slide the text along the path |
+| Shift+P | Show / hide the **Duplicate** panel's live preview (off by default; the choice is remembered). Apply still works when the preview is off |
 | Shift+Ctrl/Cmd+F9 | Show / hide the **Pathfinder** panel |
 | Shift+Ctrl/Cmd+O | **Create Outlines**: turns the selected text into plain paths (also in the right-click menu) |
 | M | **Shape**: one tool for Rectangle, Rounded Rectangle, Ellipse, Polygon, Star and Gear. Pick the shape in the control bar or the right-click menu, and its settings (radius, sides, points/inner %, teeth/depth/tooth width/hole) sit next to it. It remembers the last shape you picked, even after a reload. Shift for equal sides, Alt to draw from the centre |
@@ -69,6 +70,7 @@ Sister apps (header, open in a new tab): [Cosy Tile Pattern Maker](https://smile
 - **Layers** (Illustrator-style, top of the list = front): **＋ Layer** adds one above the active layer, 🗑 deletes the active layer (it asks first if it has art). Double-click a name to rename. Drag a layer to reorder, and drag object rows onto another layer or between objects. 👁 hides and 🔒 locks a layer or a single object. ▸ expands or collapses a layer's object list. Click a row to select the object. The active layer is highlighted with ✎, and new drawings go on it. Use **Move selection to…** in the panel, or the right-click menu, to move objects. Layers are saved with autosave and project files, and exported SVGs wrap each layer in `<g data-cvs-layer="name">`, which the Sketchpad turns back into layers (Inkscape layers too).
 - **Align**: align left, centre, right, top, middle or bottom, and distribute horizontally or vertically (equal gaps, 3+ objects). With 2+ objects selected they align to each other, and a single object aligns to the artboard. Groups move as one unit. With 2+ objects selected, the same commands are in the right-click menu.
 - **Symbols**: 21 sticker symbols: arrows (straight, curved, double, circular), stars (5-point, 4-point sparkle, twinkle), cog, lightning bolt, checkmark, checkbox, heart, lightbulb, cloud, raindrop, clock, battery, flower, compass, and speech and thought bubbles. Click one to add it in the middle of the view, or drag it onto the canvas. Each comes in as one editable path that uses the current fill and stroke, at the size set in the panel (default 120). They are original drawings made for this app: no icon fonts and no third-party artwork.
+- **Duplicate** (Linear, Grid, Radial, Step, Offset): **Show duplicate preview** is off by default, so selected objects don't show a ghost array until you tick the checkbox or press **Shift+P**. The choice is kept in this browser. **✨ Apply duplicate** still works the same way when the preview is off.
 - **Fill & Stroke widget** (bottom of the toolbar): the swatch on top is the active one. Click a swatch to make it active, then click it again (or double-click) to pick a colour. The small buttons are Default (D), Swap (Shift+X) and None (/).
 
 ## Pathfinder (actions/pathfinder.js)
@@ -102,7 +104,7 @@ tools/         select, direct, pen, curvature, pencil, line, type, add-point, de
 tools/shapes/  rectangle, rounded-rect, ellipse, polygon, star, gear  (CVS.registerShape)
 duplicates/    linear, grid, radial, step-repeat, offset-path
 actions/       simplify-path, fill-stroke (widget + D / X / Shift+X / /), create-outlines, sticker-outline, pathfinder (panel + 10 boolean ops)
-panels/        swatches (Swatches panel), layers (Layers panel), object-menu (◇ Object ▾), rulers (+ guides, snapping), align, symbols (library UI + CVS.registerSymbol)
+panels/        swatches (Swatches panel), layers (Layers panel), object-menu (◇ Object ▾), rulers (+ guides, snapping), align, symbols (library UI + CVS.registerSymbol), dup-preview (Show duplicate preview: off by default, Shift+P, remembered)
 symbols/       arrows, stars, shapes, things  (the symbol drawings, 100 × 100 box)
 text/          fonts (bundled + loaded fonts)
 file/          autosave (IndexedDB / localStorage + restore), svg-import (paths + live text), project (File menu, Save/Open/New)
