@@ -60,6 +60,8 @@ window.CVS_MANIFEST = [
   'file/export-pieces.js',  // export selection / each object or layer, select whole object
   'file/project.js',
   'file/export-png.js',     // high-quality PNG export (File ▾ Export PNG…, Ctrl/Cmd+E)
+  'file/batch-png-export.js', // File ▾ Batch export PNGs…: many SVGs → one zip of 300 DPI PNGs
+  'file/book-bridge.js',    // Cosy Book Builder round trip: open a page from the Book Builder, send it back edited
   'panels/object-menu.js',     // Object ▾ menu (sticker outline, type on a path, outlines…)
   'actions/snap-lines-to-outline.js', // Snap lines to outline (⇧L): veins meet the innermost outline
   'actions/pathfinder.js',     // Pathfinder panel: Unite, Minus Front, Intersect, Exclude, Divide, Trim, Merge, Crop, Outline, Minus Back
