@@ -38,13 +38,16 @@ for (const [id, label, ar, f] of MIXED) LIST.push({ id, label, ar, make: f });
 CVS.RING_PATTERNS = LIST.map(s => s.id);
 
 const cfg = { mode: 'count', count: 24, spacing: 40, size: 10, sw: 2.5, side: 'out', half: false, replace: true, style: LIST[0].id };
-const STYLE = (m, sw) => m === 'f' ? { fill: '#000000', stroke: '#000000', sw, opacity: 1 }
-  : m === 'l' ? { fill: 'none', stroke: '#000000', sw, opacity: 1 }
-  : m === 'w' ? { fill: 'none', stroke: '#FFFFFF', sw, opacity: 1 }
-  : { fill: '#FFFFFF', stroke: '#000000', sw, opacity: 1 };
+const STYLE = (m, sw) => {
+  const [b, k] = String(m).split(':'), w = k == null ? sw : +(sw * k).toFixed(3);   // "o:0.5" = outline at half the Line weight
+  return b === 'f' ? { fill: '#000000', stroke: '#000000', sw: w, opacity: 1 }
+    : b === 'l' ? { fill: 'none', stroke: '#000000', sw: w, opacity: 1 }
+    : b === 'w' ? { fill: 'none', stroke: '#FFFFFF', sw: w, opacity: 1 }
+    : { fill: '#FFFFFF', stroke: '#000000', sw: w, opacity: 1 };
+};
 
 CVS.applyRingPattern = (id, o = {}) => {
-  const c = { ...cfg, ...o }, style = LIST.find(s => s.id === id); if (!style) return null;
+  const c = { ...cfg, ...o }, style = o.tile || LIST.find(s => s.id === id); if (!style) return null;
   let sel = CVS.selObjs().filter(x => !x.mcopy);
   let b = sel.length ? G.bbox(sel) : null;
   const round = b && Math.abs(b.w - b.h) <= 0.08 * Math.max(b.w, b.h);
@@ -68,13 +71,12 @@ CVS.applyRingPattern = (id, o = {}) => {
 
 /* swatch strips */
 const swatch = st => {
-  const s = 22, gap = st.ar * s * 1.35 + 6, W = 110, items = [];
-  const cnt = 4, x0 = (W - gap * (cnt - 1)) / 2;
+  const pv = st.pv || {}, s = pv.s || 22, by = pv.by || 29, gap = st.ar * s * 1.35 + 6, W = 110, items = [];
+  const cnt = pv.cnt || 4, x0 = (W - gap * (cnt - 1)) / 2;
   for (let i = 0; i < cnt; i++) for (const [subs, m] of st.make()) {
-    const o = { subs: G.clone([subs]) }; G.applyMat(o, G.mul(G.T(x0 + i * gap, 29), G.S(s, s, 0, 0)));
-    const fill = m === 'f' ? '#000' : (m === 'l' || m === 'w' ? 'none' : '#fff');
-    const stroke = m === 'w' ? '#fff' : '#000';
-    items.push(`<path d="${G.toD(o.subs)}" fill="${fill}" stroke="${stroke}" stroke-width="1.3" stroke-linejoin="round" stroke-linecap="round"/>`);
+    const [b, k] = String(m).split(':'), o = { subs: G.clone([subs]) }; G.applyMat(o, G.mul(G.T(x0 + i * gap, by), G.S(s, s, 0, 0)));
+    const fill = b === 'f' ? '#000' : (b === 'l' || b === 'w' ? 'none' : '#fff'), stroke = b === 'w' ? '#fff' : '#000';
+    items.push(`<path d="${G.toD(o.subs)}" fill="${fill}" stroke="${stroke}" stroke-width="${+(1.3 * (k == null ? 1 : k)).toFixed(3)}" stroke-linejoin="round" stroke-linecap="round"/>`);
   }
   return `<svg viewBox="0 0 ${W} 34" width="100%" height="34">${items.join('')}</svg>`;
 };

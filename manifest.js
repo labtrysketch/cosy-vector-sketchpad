@@ -1,6 +1,7 @@
 /* Tool & feature manifest — to add a tool or duplicate feature, drop a file in tools/ or duplicates/
    and add ONE line here. Files load in order (classic scripts, so it still works from file://). */
 window.CVS_MANIFEST = [
+  'app-update.js',             // build number + "new version ready" pill for tabs left open
   'app-links.js',              // header links to the tile maker and pattern checker
   // right-click menu (registry + built-in items); load before tools so tools can add items
   'contextmenu.js',
@@ -65,11 +66,15 @@ window.CVS_MANIFEST = [
   'panels/mandala-rings.js',   // ring-by-ring buttons inside the Mandala panel
   'panels/ring-patterns.js',   // Ring patterns: brush strips wrapped around a circle
   'panels/ring-pattern-petals.js', // pointed petals, leaf tips, auto-circle fallback
+  'panels/petal-kit.js',       // symmetric petal geometry (right half built, left half mirrored)
+  'panels/ring-pattern-taj.js', // Taj petal / layered / ornate tiles for Ring patterns
+  'panels/ring-pattern-sections.js', // section chips above the Ring patterns grid
+  'panels/petal-composer.js',  // Petal composer panel + My petals (saved tiles)
   'actions/ornament.js',       // Ornament maker
   'vendor/jspdf.umd.min.js',   // jsPDF (MIT) for the colouring page PDF export
   'file/pdf-export.js',        // Colouring page PDF: page list, 8.5x11 / square, KDP margins
 ];
 (() => {
   const files = [...window.CVS_MANIFEST, 'boot.js'];
-  for (const f of files) { const s = document.createElement('script'); s.src = f; s.async = false; s.onerror = () => console.error('Could not load ' + f); document.body.appendChild(s); }
+  for (const f of files) { const s = document.createElement('script'); s.src = f + (window.CVS_BUILD ? '?v=' + window.CVS_BUILD : ''); s.async = false; s.onerror = () => console.error('Could not load ' + f); document.body.appendChild(s); }
 })();
