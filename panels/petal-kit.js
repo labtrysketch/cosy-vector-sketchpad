@@ -67,13 +67,52 @@ const line = (a, b) => ({ closed: false, nodes: [nd(a[0], a[1]), nd(b[0], b[1])]
 
 const DEFAULT = () => ({
   sil: 'taj', width: 1, sharp: 0.6, layers: 0, spacing: 42, anchor: 0.47, layerScales: null,
-  deco: 'none', stripes: 10, cover: 0.68, hatch: 4, angle: 40, dots: false, dotSize: 1, dotY: 0.448,
+  deco: 'none', stripes: 10, cover: 0.68, hatch: 4, angle: 40, veinPad: 0.14, reach: true, gap: 0,
+  dots: false, dotSize: 1, dotY: 0.448,
   w: { outer: 11, inner: [9, 9, 9], lines: 5.5 },
 });
 const norm = spec => {
   const d = DEFAULT(), s = { ...d, ...(spec || {}), w: { ...d.w, ...((spec && spec.w) || {}) } };
   s.layers = Math.max(0, Math.min(3, Math.round(s.layers))); s.width = Math.max(0.3, s.width);
+  s.hatch = Math.max(0, Math.round(s.hatch)); s.angle = +s.angle;
+  if (s.reach == null) s.reach = true; s.gap = Math.max(0, +s.gap || 0);
+  s.veinPad = Math.max(0, Math.min(0.45, s.veinPad == null ? 0.14 : +s.veinPad));
   return s;
+};
+
+
+/* Centre vein from tip to base of a closed outline, plus angled side veins.
+   Each side vein is a ray from the midrib at `angle` that ends on the outline (minus `gap`),
+   and the left side is the exact mirror of the right. Used by the composer and the leaf tiles. */
+const polyOf = sub => {
+  const p = G.flatten(sub, 80);
+  if (sub.closed && p.length && (p[0].x !== p[p.length - 1].x || p[0].y !== p[p.length - 1].y)) p.push({ x: p[0].x, y: p[0].y });
+  return p;
+};
+const axialEnds = sub => {
+  const axial = sub.nodes.filter(n => Math.abs(n.x) < 1e-4);
+  if (axial.length >= 2) {
+    const tip = axial.reduce((a, b) => a.y < b.y ? a : b), base = axial.reduce((a, b) => a.y > b.y ? a : b);
+    return { tip: [tip.x, tip.y], base: [base.x, base.y] };
+  }
+  const poly = polyOf(sub), ys = poly.map(p => p.y);
+  return { tip: [0, Math.min(...ys)], base: [0, Math.max(...ys)] };
+};
+const leafVeins = (innerSub, specIn = {}) => {
+  const sp = { hatch: 4, angle: 40, veinPad: 0.14, reach: true, gap: 0, ...specIn };
+  const poly = polyOf(innerSub), { tip, base } = axialEnds(innerSub), out = [];
+  out.push(line(tip, base));
+  const n = Math.max(0, Math.round(sp.hatch)); if (!n) return out;
+  const L = base[1] - tip[1], pad = sp.veinPad * L, span = Math.max(1e-6, L - 2 * pad);
+  const a = sp.angle * Math.PI / 180, d = { x: Math.sin(a), y: -Math.cos(a) };
+  for (let i = 0; i < n; i++) {
+    const y0 = n === 1 ? (tip[1] + base[1]) / 2 : tip[1] + pad + span * i / (n - 1);
+    const F = { x: tip[0], y: y0 }, tHit = rayHit(poly, F, d, 1e-6); if (!isFinite(tHit) || tHit < 1e-4) continue;
+    const len = sp.reach ? Math.max(tHit * 0.12, tHit - (sp.gap || 0)) : tHit * 0.78;
+    const A = [F.x, F.y], B = [F.x + d.x * len, F.y + d.y * len];
+    out.push(line(A, B)); out.push(line(M(A), M(B)));
+  }
+  return out;
 };
 
 /* spec → pieces [{sub, kind:'outline'|'line'|'dot', layer, w}] in design units, plus Wmax (half width of the outer outline) */
@@ -104,16 +143,9 @@ const compose = specIn => {
       else { pieces.push({ sub: line(A, Q), kind: 'line', layer: 0, w: sp.w.lines }); pieces.push({ sub: line(M(A), M(Q)), kind: 'line', layer: 0, w: sp.w.lines }); }
     }
   } else if (sp.deco === 'vein') {
-    // centre vein + angled hatch pairs that stop short of the innermost outline
-    const ys = innerPoly.map(p => p.y), yt = Math.min(...ys), yb = Math.max(...ys), L = yb - yt;
-    pieces.push({ sub: line([0, yb - 0.06 * L], [0, yb - 0.9 * L]), kind: 'line', layer: 0, w: sp.w.lines });
-    const n = Math.max(1, Math.round(sp.hatch)), a = sp.angle * Math.PI / 180, d = { x: Math.sin(a), y: -Math.cos(a) };
-    for (let i = 0; i < n; i++) {
-      const f = n === 1 ? 0.45 : 0.2 + 0.58 * i / (n - 1), y0 = yb - f * L, F = { x: 0, y: y0 };
-      const t = rayHit(innerPoly, F, d, 1e-6); if (!isFinite(t)) continue;
-      const len = t * 0.78, A = [0, y0], B = [d.x * len, y0 + d.y * len];
-      pieces.push({ sub: line(A, B), kind: 'line', layer: 0, w: sp.w.lines }); pieces.push({ sub: line(M(A), M(B)), kind: 'line', layer: 0, w: sp.w.lines });
-    }
+    // centre vein tip-to-base of the innermost outline; side veins ray-cast to that outline (mirrored)
+    const innerSub = pieces.filter(p => p.kind === 'outline').pop().sub;
+    for (const v of leafVeins(innerSub, sp)) pieces.push({ sub: v, kind: 'line', layer: 0, w: sp.w.lines });
   }
   if (sp.dots) {
     const r1 = 0.05 * H * sp.dotSize, r2 = 0.017 * H * sp.dotSize;
@@ -158,5 +190,5 @@ const place = (specIn, cx, cy, h) => {
   return out;
 };
 
-CVS.petalKit = { SILS, DEFAULT, norm, compose, toTile, previewSVG, place, rightSegs, halfPoly, H, clone };
+CVS.petalKit = { SILS, DEFAULT, norm, compose, toTile, previewSVG, place, rightSegs, halfPoly, leafVeins, polyOf, rayHit, H, clone };
 })();

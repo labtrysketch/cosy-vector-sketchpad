@@ -25,16 +25,6 @@ const leaf = () => ({ closed: true, nodes: [
   nd(0, -1, [0.13, -0.88], [-0.13, -0.88]),
   nd(-0.4, -0.48, [-0.3, -0.7], [-0.44, -0.26])
 ] });
-const vein = () => ({ closed: false, nodes: [nd(0, -0.08), nd(0, -0.92)] });
-const hatches = () => {
-  const out = [];
-  for (const t of [0.28, 0.46, 0.64]) {
-    const y = -t, x = 0.28 * (1 - t * 0.55), dy = -0.14;
-    out.push({ closed: false, nodes: [nd(0, y), nd(x, y + dy)] });
-    out.push({ closed: false, nodes: [nd(0, y), nd(-x, y + dy)] });
-  }
-  return out;
-};
 const parch = () => ({ closed: true, nodes: [
   nd(-0.5, 0, null, [-0.42, -0.52]),
   nd(0, -1, [-0.2, -0.7], [0.2, -0.7]),
@@ -127,10 +117,9 @@ const onionFill = () => [[onion(), 'o'], ...onionVertHatch().map(h => [h, 'l'])]
 
 
 const leafPieces = (filled, hatch) => {
-  const body = filled ? 'f' : 'o', line = filled ? 'w' : 'l';
-  const parts = [[leaf(), body], [vein(), line]];
-  if (hatch) for (const h of hatches()) parts.push([h, line]);
-  return parts;
+  const body = filled ? 'f' : 'o', line = filled ? 'w' : 'l', L = leaf();
+  const veins = CVS.petalKit.leafVeins(L, { hatch: hatch ? 3 : 0, angle: 38, veinPad: 0.16, reach: true, gap: 0 });
+  return [[L, body], ...veins.map(v => [v, line])];
 };
 
 const NEWS = [

@@ -60,13 +60,14 @@ window.CVS_MANIFEST = [
   'file/export-pieces.js',  // export selection / each object or layer, select whole object
   'file/project.js',
   'panels/object-menu.js',     // Object ▾ menu (sticker outline, type on a path, outlines…)
+  'actions/snap-lines-to-outline.js', // Snap lines to outline (⇧L): veins meet the innermost outline
   'actions/pathfinder.js',     // Pathfinder panel: Unite, Minus Front, Intersect, Exclude, Divide, Trim, Merge, Crop, Outline, Minus Back
   'panels/swatches.js',        // Swatches panel: Lisa's Blues, Cosy pinks & browns, My swatches (click fill, Shift+click stroke)
   'panels/mandala.js',         // Mandala maker: live symmetry, guides, Generate
   'panels/mandala-rings.js',   // ring-by-ring buttons inside the Mandala panel
   'panels/ring-patterns.js',   // Ring patterns: brush strips wrapped around a circle
-  'panels/ring-pattern-petals.js', // pointed petals, leaf tips, auto-circle fallback
   'panels/petal-kit.js',       // symmetric petal geometry (right half built, left half mirrored)
+  'panels/ring-pattern-petals.js', // pointed petals, leaf tips, auto-circle fallback
   'panels/ring-pattern-taj.js', // Taj petal / layered / ornate tiles for Ring patterns
   'panels/ring-pattern-sections.js', // section chips above the Ring patterns grid
   'panels/petal-composer.js',  // Petal composer panel + My petals (saved tiles)

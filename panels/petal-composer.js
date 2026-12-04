@@ -36,7 +36,7 @@ const PRESETS = {
   'Taj petal': () => K.clone(CVS.TAJ_SPECS['taj-petal']),
   'Taj petal layered': () => K.clone(CVS.TAJ_SPECS['taj-layered']),
   'Taj petal ornate': () => K.clone(CVS.TAJ_SPECS['taj-ornate']),
-  'Ornate leaf': () => ({ ...K.DEFAULT(), sil: 'leaf', sharp: 0.5, width: 1, layers: 1, spacing: 34, anchor: 0.45, deco: 'vein', hatch: 5, angle: 42, dots: false, w: { outer: 11, inner: [8, 8, 8], lines: 5 } }),
+  'Ornate leaf': () => ({ ...K.DEFAULT(), sil: 'leaf', sharp: 0.5, width: 1, layers: 1, spacing: 34, anchor: 0.45, deco: 'vein', hatch: 5, angle: 42, veinPad: 0.14, reach: true, gap: 0, dots: false, w: { outer: 11, inner: [8, 8, 8], lines: 5 } }),
   'Almond': () => ({ ...K.DEFAULT(), sil: 'almond', sharp: 0.5, layers: 1, spacing: 30 }),
   'Teardrop': () => ({ ...K.DEFAULT(), sil: 'teardrop', sharp: 0.5, layers: 0 }),
   'Round': () => ({ ...K.DEFAULT(), sil: 'round', sharp: 0, layers: 1, spacing: 40, deco: 'stripes', stripes: 8, dots: true }),
@@ -73,8 +73,11 @@ panel.innerHTML = `<summary>🌿 Petal composer</summary>
   <label class="pcRow"><span>Decoration</span><select id="pcDeco"><option value="none">None</option><option value="stripes">Radiating stripes</option><option value="vein">Centre vein + angled hatch (leaf)</option></select></label>
   ${rng('pcStripes', 'Stripes per side', 3, 16, 10)}
   ${rng('pcCover', 'Stripe reach', 30, 95, 68)}
-  ${rng('pcHatch', 'Hatch pairs', 1, 10, 4)}
-  ${rng('pcAngle', 'Hatch angle°', 15, 75, 40)}
+  ${rng('pcHatch', 'Veins per side', 1, 16, 4)}
+  ${rng('pcAngle', 'Vein angle°', 15, 80, 40)}
+  ${rng('pcVeinPad', 'Start spacing', 4, 30, 14)}
+  <label class="pcRow" id="pcReachRow"><span>Veins reach outline</span><input type="checkbox" id="pcReach" style="flex:0" checked> <small>touch the inner line</small></label>
+  ${rng('pcGap', 'Gap to outline', 0, 30, 0)}
   <label class="pcRow"><span>Dots</span><input type="checkbox" id="pcDots" style="flex:0"> <small>big + small dot</small></label>
   ${rng('pcDotSize', 'Dot size %', 50, 180, 100)}
   <h4>Line weights (on a 500-tall petal)</h4>
@@ -85,6 +88,9 @@ panel.innerHTML = `<summary>🌿 Petal composer</summary>
   <div class="grid4"><label>Count <input type="number" id="pcRCount" min="3" max="400" value="12"></label><label>Size % <input type="number" id="pcRSize" min="1" max="60" value="18"></label><label>Line <input type="number" id="pcRLine" min="0.5" max="20" step="0.5" value="2.5"></label></div>
   <label class="pcRow"><span>Side</span><select id="pcRSide"><option value="out">Outside the circle</option><option value="in">Inside the circle</option><option value="line">Centred on the line</option></select></label>
   <label class="chk"><input type="checkbox" id="pcRHalf"> Offset by half a step</label>
+  <h4>Fix a leaf already on the canvas</h4>
+  <p class="sub">Select a leaf group (or its veins and the inner outline), then snap the veins so they touch.</p>
+  <button id="pcSnap" class="wide" title="Extend or trim each selected straight line so its outer end lands on the innermost outline">Snap lines to outline <kbd>⇧L</kbd></button>
   <h4>Save</h4>
   <label class="pcRow"><span>Name</span><input type="text" id="pcName" placeholder="My petal"></label>
   <button id="pcSave" class="wide">Save as my tile</button>
@@ -98,6 +104,7 @@ const readUI = () => {
   p.layers = +g('pcLayers').value; p.spacing = +g('pcSpacing').value; p.anchor = +g('pcAnchor').value / 100;
   if (p.layers !== layersWas || p.spacing !== spWas || p.anchor !== anWas || p.sil !== silWas) p.layerScales = null;
   p.deco = g('pcDeco').value; p.stripes = +g('pcStripes').value; p.cover = +g('pcCover').value / 100; p.hatch = +g('pcHatch').value; p.angle = +g('pcAngle').value;
+  p.veinPad = +g('pcVeinPad').value / 100; p.reach = g('pcReach').checked; p.gap = +g('pcGap').value;
   p.dots = g('pcDots').checked; p.dotSize = +g('pcDotSize').value / 100;
   const o = +g('pcWOut').value || 11, i = +g('pcWIn').value || 9, l = +g('pcWLine').value || 5;
   p.w = { outer: o, inner: [i, i, i], lines: l };
@@ -107,21 +114,24 @@ const writeUI = () => {
   g('pcSil').value = p.sil; g('pcWidth').value = Math.round(p.width * 100); g('pcSharp').value = Math.round(p.sharp * 100);
   g('pcLayers').value = p.layers; g('pcSpacing').value = p.spacing; g('pcAnchor').value = Math.round(p.anchor * 100);
   g('pcDeco').value = p.deco; g('pcStripes').value = p.stripes; g('pcCover').value = Math.round(p.cover * 100); g('pcHatch').value = p.hatch; g('pcAngle').value = p.angle;
+  g('pcVeinPad').value = Math.round(p.veinPad * 100); g('pcReach').checked = p.reach !== false; g('pcGap').value = p.gap || 0;
   g('pcDots').checked = !!p.dots; g('pcDotSize').value = Math.round(p.dotSize * 100);
   g('pcWOut').value = p.w.outer; g('pcWIn').value = p.w.inner[0]; g('pcWLine').value = p.w.lines;
   paint();
 };
-const fmt = { pcWidth: v => v + '%', pcSharp: v => v + '%', pcSpacing: v => v, pcAnchor: v => v + '%', pcStripes: v => v, pcCover: v => v + '%', pcHatch: v => v, pcAngle: v => v + '°', pcDotSize: v => v + '%' };
+const fmt = { pcWidth: v => v + '%', pcSharp: v => v + '%', pcSpacing: v => v, pcAnchor: v => v + '%', pcStripes: v => v, pcCover: v => v + '%', pcHatch: v => v, pcAngle: v => v + '°', pcVeinPad: v => v + '%', pcGap: v => v, pcDotSize: v => v + '%' };
 const paint = () => {
   for (const id in fmt) g(id + 'V').textContent = fmt[id](g(id).value);
   const d = g('pcDeco').value, n = +g('pcLayers').value;
   g('pcSpacingRow').hidden = g('pcAnchorRow').hidden = n === 0;
   g('pcStripesRow').hidden = g('pcCoverRow').hidden = d !== 'stripes';
-  g('pcHatchRow').hidden = g('pcAngleRow').hidden = d !== 'vein';
+  const vein = d === 'vein';
+  ['pcHatchRow','pcAngleRow','pcVeinPadRow','pcReachRow'].forEach(id => g(id).hidden = !vein);
+  g('pcGapRow').hidden = !vein || !g('pcReach').checked;
   g('pcDotSizeRow').hidden = !g('pcDots').checked;
   g('pcPreview').innerHTML = K.previewSVG(spec);
 };
-panel.addEventListener('input', e => { if (e.target.id === 'pcPreset' || !/^pc(Sil|Width|Sharp|Layers|Spacing|Anchor|Deco|Stripes|Cover|Hatch|Angle|Dots|DotSize|WOut|WIn|WLine)$/.test(e.target.id)) return; readUI(); paint(); });
+panel.addEventListener('input', e => { if (e.target.id === 'pcPreset' || !/^pc(Sil|Width|Sharp|Layers|Spacing|Anchor|Deco|Stripes|Cover|Hatch|Angle|VeinPad|Reach|Gap|Dots|DotSize|WOut|WIn|WLine)$/.test(e.target.id)) return; readUI(); paint(); });
 g('pcSil').addEventListener('change', () => {              // each silhouette starts at its own natural tip sharpness
   g('pcSharp').value = Math.round(K.SILS[g('pcSil').value].sharp * 100); readUI(); paint();
 });
@@ -136,6 +146,7 @@ const place = () => {
 const wrap = () => CVS.applyRingPattern('petal-composer', { ...ringOpts(), tile: K.toTile(spec, 'petal-composer', 'Petal') });
 const save = () => { const e = CVS.myPetals.add(spec, g('pcName').value); g('pcName').value = ''; CVS.toast(`Saved “${e.label}” in Ring patterns → My petals ✨`); CVS.ringPatternSection?.('mine'); return e; };
 g('pcPlace').onclick = place; g('pcWrap').onclick = wrap; g('pcSave').onclick = save;
+  g('pcSnap').onclick = () => CVS.snapLinesToOutline?.();
 
 function renderMine() {
   const box = g('pcMine'); if (!box) return;
