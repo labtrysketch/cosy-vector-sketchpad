@@ -1,5 +1,5 @@
 /* File menu: New (Ctrl/Cmd+Alt+N), Open… (Ctrl/Cmd+O), Save (Ctrl/Cmd+S), Save as… (Shift+Ctrl/Cmd+S),
-   Import SVG…, Export SVG. Project files are JSON (.cvs.json) holding the whole document plus any loaded fonts
+   Import SVG…, Export SVG, Export PNG…. Project files are JSON (.cvs.json) holding the whole document plus any loaded fonts
    the text uses. Uses the File System Access API where the browser has it (Chrome / Edge desktop: Save writes
    back to the same file); everywhere else (iPad Safari, Firefox) Save downloads the file and Open uses a file
    picker. Also on the right-click menu (empty canvas) and in the top bar. */
@@ -96,6 +96,18 @@ const ITEMS = [
   { id: 'file-export-objects', label: 'Export each object…', key: '', run: () => CVS.exportEachObject() },
   { id: 'file-export-layers', label: 'Export each layer…', key: '', run: () => CVS.exportEachLayer() },
 ];
+CVS.fileMenuItems = ITEMS;
+CVS.registerFileMenuItem = (it, afterId) => {
+  const i = afterId ? ITEMS.findIndex(x => x.id === afterId) : -1;
+  ITEMS.splice(i >= 0 ? i + 1 : ITEMS.length, 0, it);
+  const list = $('fileMenu');
+  if (list) {
+    const html = `<button role="menuitem" data-file="${it.id}"><span>${it.label}</span><kbd>${it.key || ''}</kbd></button>`;
+    const after = afterId && list.querySelector(`[data-file="${afterId}"]`);
+    if (after) after.insertAdjacentHTML('afterend', html); else list.insertAdjacentHTML('beforeend', html);
+  }
+  return it;
+};
 CVS.onBoot(() => {
   const wrap = document.createElement('div'); wrap.className = 'filemenu';
   wrap.innerHTML = `<button id="fileBtn" aria-haspopup="true" aria-expanded="false" title="New, open, save">📁 File ▾</button>

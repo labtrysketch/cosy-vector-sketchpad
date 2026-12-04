@@ -59,6 +59,7 @@ window.CVS_MANIFEST = [
   'file/svg-import.js',
   'file/export-pieces.js',  // export selection / each object or layer, select whole object
   'file/project.js',
+  'file/export-png.js',     // high-quality PNG export (File ▾ Export PNG…, Ctrl/Cmd+E)
   'panels/object-menu.js',     // Object ▾ menu (sticker outline, type on a path, outlines…)
   'actions/snap-lines-to-outline.js', // Snap lines to outline (⇧L): veins meet the innermost outline
   'actions/pathfinder.js',     // Pathfinder panel: Unite, Minus Front, Intersect, Exclude, Divide, Trim, Merge, Crop, Outline, Minus Back
