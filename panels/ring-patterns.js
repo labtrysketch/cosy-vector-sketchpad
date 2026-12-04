@@ -38,13 +38,19 @@ for (const [id, label, ar, f] of MIXED) LIST.push({ id, label, ar, make: f });
 CVS.RING_PATTERNS = LIST.map(s => s.id);
 
 const cfg = { mode: 'count', count: 24, spacing: 40, size: 10, sw: 2.5, side: 'out', half: false, replace: true, style: LIST[0].id };
-const STYLE = (m, sw) => m === 'f' ? { fill: '#000000', stroke: '#000000', sw, opacity: 1 } : { fill: '#FFFFFF', stroke: '#000000', sw, opacity: 1 };
+const STYLE = (m, sw) => m === 'f' ? { fill: '#000000', stroke: '#000000', sw, opacity: 1 }
+  : m === 'l' ? { fill: 'none', stroke: '#000000', sw, opacity: 1 }
+  : m === 'w' ? { fill: 'none', stroke: '#FFFFFF', sw, opacity: 1 }
+  : { fill: '#FFFFFF', stroke: '#000000', sw, opacity: 1 };
 
 CVS.applyRingPattern = (id, o = {}) => {
   const c = { ...cfg, ...o }, style = LIST.find(s => s.id === id); if (!style) return null;
-  const sel = CVS.selObjs().filter(x => !x.mcopy); if (!sel.length) { CVS.toast('Select a circle or ring first 🌸'); return null; }
-  const b = G.bbox(sel);
-  if (!b || Math.abs(b.w - b.h) > 0.08 * Math.max(b.w, b.h)) { CVS.toast('Pick a round shape: it needs to be about as wide as it is tall'); return null; }
+  let sel = CVS.selObjs().filter(x => !x.mcopy);
+  let b = sel.length ? G.bbox(sel) : null;
+  const round = b && Math.abs(b.w - b.h) <= 0.08 * Math.max(b.w, b.h);
+  if (!round) { const fb = CVS.resolveRingPatternTarget?.(); if (fb) { sel = [fb]; b = G.bbox(sel); } }
+  const hint = 'Draw a circle with the oval tool and click it, then pick a pattern';
+  if (!sel.length || !b || Math.abs(b.w - b.h) > 0.08 * Math.max(b.w, b.h)) { CVS.toast(hint); return null; }
   const cx = b.cx, cy = b.cy, r = (b.w + b.h) / 4, tag = sel[0].id;
   const n = c.mode === 'spacing' ? Math.max(3, Math.round(2 * Math.PI * r / Math.max(2, c.spacing))) : Math.max(3, Math.min(400, Math.round(c.count)));
   const sp = 2 * Math.PI * r / n, size = r * c.size / 100, s = Math.min(size, sp * 0.92 / style.ar);
@@ -66,13 +72,15 @@ const swatch = st => {
   const cnt = 4, x0 = (W - gap * (cnt - 1)) / 2;
   for (let i = 0; i < cnt; i++) for (const [subs, m] of st.make()) {
     const o = { subs: G.clone([subs]) }; G.applyMat(o, G.mul(G.T(x0 + i * gap, 29), G.S(s, s, 0, 0)));
-    items.push(`<path d="${G.toD(o.subs)}" fill="${m === 'f' ? '#000' : '#fff'}" stroke="#000" stroke-width="1.3" stroke-linejoin="round"/>`);
+    const fill = m === 'f' ? '#000' : (m === 'l' || m === 'w' ? 'none' : '#fff');
+    const stroke = m === 'w' ? '#fff' : '#000';
+    items.push(`<path d="${G.toD(o.subs)}" fill="${fill}" stroke="${stroke}" stroke-width="1.3" stroke-linejoin="round" stroke-linecap="round"/>`);
   }
   return `<svg viewBox="0 0 ${W} 34" width="100%" height="34">${items.join('')}</svg>`;
 };
 const panel = document.createElement('details'); panel.className = 'panel'; panel.id = 'ringPatternsPanel';
 panel.innerHTML = `<summary>◌ Ring patterns</summary>
-  <p class="sub">1) Select a circle or ring · 2) click a pattern · it wraps around as editable shapes</p>
+  <p class="sub">Click a pattern to wrap it around the selected circle, a mandala guide ring, or a new circle in the centre. Or draw a circle with the oval tool (hold Shift), click it, then pick a pattern.</p>
   <div id="rpGrid" style="max-height:230px;overflow-y:auto;display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:2px;border:2px solid #F6E9DD;border-radius:12px;background:#fff"></div>
   <div class="grid4" style="margin-top:8px">
     <label>By <select id="rpMode"><option value="count">Count</option><option value="spacing">Spacing</option></select></label>
@@ -88,6 +96,10 @@ const grid = $('rpGrid');
 grid.innerHTML = LIST.map(st => `<button data-id="${st.id}" title="${st.label}" style="padding:2px;border-radius:10px;border-width:2px">${swatch(st)}</button>`).join('');
 const mark = () => grid.querySelectorAll('button').forEach(b => b.style.borderColor = b.dataset.id === cfg.style ? '#E58E96' : '#EBD9CB');
 mark();
+const refreshGrid = () => {
+  grid.innerHTML = LIST.map(st => `<button data-id="${st.id}" title="${st.label}" style="padding:2px;border-radius:10px;border-width:2px">${swatch(st)}</button>`).join('');
+  mark();
+};
 grid.onclick = e => { const b = e.target.closest('button'); if (!b) return; cfg.style = b.dataset.id; mark(); CVS.applyRingPattern(cfg.style); };
 const read = () => {
   cfg.mode = $('rpMode').value; const v = +$('rpNum').value;
@@ -97,4 +109,7 @@ const read = () => {
 $('rpMode').onchange = () => { const m = $('rpMode').value; $('rpNumLbl').textContent = m === 'count' ? 'Count' : 'Gap px'; $('rpNum').value = m === 'count' ? cfg.count : cfg.spacing; read(); };
 ['rpNum', 'rpSize', 'rpSw', 'rpSide', 'rpHalf', 'rpReplace'].forEach(id => $(id).addEventListener('change', () => { read(); if (CVS.selObjs()[0] && S.objs.some(o => o.patFor === CVS.selObjs()[0].id)) CVS.applyRingPattern(cfg.style, {}); }));
 CVS.ringPatternCfg = cfg;
+CVS.ringPatternList = LIST;
+CVS.ringPatternStyle = STYLE;
+CVS.refreshRingPatternGrid = refreshGrid;
 })();

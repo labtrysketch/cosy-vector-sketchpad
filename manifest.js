@@ -63,7 +63,8 @@ window.CVS_MANIFEST = [
   'panels/swatches.js',        // Swatches panel: Lisa's Blues, Cosy pinks & browns, My swatches (click fill, Shift+click stroke)
   'panels/mandala.js',         // Mandala maker: live symmetry, guides, Generate
   'panels/mandala-rings.js',   // ring-by-ring buttons inside the Mandala panel
-  'panels/ring-patterns.js',   // Ring patterns: ~28 brush strips wrapped around a circle
+  'panels/ring-patterns.js',   // Ring patterns: brush strips wrapped around a circle
+  'panels/ring-pattern-petals.js', // pointed petals, leaf tips, auto-circle fallback
   'actions/ornament.js',       // Ornament maker
   'vendor/jspdf.umd.min.js',   // jsPDF (MIT) for the colouring page PDF export
   'file/pdf-export.js',        // Colouring page PDF: page list, 8.5x11 / square, KDP margins
