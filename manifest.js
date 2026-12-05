@@ -63,6 +63,8 @@ window.CVS_MANIFEST = [
   'file/batch-png-export.js', // File ▾ Batch export PNGs…: many SVGs → one zip of 300 DPI PNGs
   'file/book-bridge.js',    // Cosy Book Builder round trip: open a page from the Book Builder, send it back edited
   'panels/object-menu.js',     // Object ▾ menu (sticker outline, type on a path, outlines…)
+  'actions/mirror.js',         // Flip / Mirror copy in the Transform panel, Object menu, right-click, Shift+H / Shift+V
+  'actions/rotate-handle.js',  // rotate cursor on the selection box's green ball handle
   'actions/snap-lines-to-outline.js', // Snap lines to outline (⇧L): veins meet the innermost outline
   'actions/pathfinder.js',     // Pathfinder panel: Unite, Minus Front, Intersect, Exclude, Divide, Trim, Merge, Crop, Outline, Minus Back
   'panels/swatches.js',        // Swatches panel: Lisa's Blues, Cosy pinks & browns, My swatches (click fill, Shift+click stroke)

@@ -15,7 +15,7 @@ Sister apps (header, open in a new tab): [Cosy Tile Pattern Maker](https://smile
 ## Shortcuts
 | Key | Action |
 |---|---|
-| V | Selection: click, Shift-click, drag, **Alt-drag to copy**, corner handles scale (Shift keeps proportions, Alt scales from centre), green handle rotates (Shift snaps to 15°) |
+| V | Selection: click, Shift-click, drag, **Alt-drag to copy**, corner handles scale (Shift keeps proportions, Alt scales from centre), green handle rotates around the centre (Shift snaps to 15°, hover shows a rotate cursor) |
 | A | Direct Selection: click or marquee anchors, drag anchors and handles, Alt-drag a handle to break it |
 | P | Pen: click for a corner, drag for a curve, click the first point to close, Enter/Esc/double-click to finish |
 | N | Pencil: freehand, simplified into smooth bezier anchors. Smoothness 1–10 is in the control bar. End near the start to close |
@@ -46,6 +46,7 @@ Sister apps (header, open in a new tab): [Cosy Tile Pattern Maker](https://smile
 | Mouse wheel | Zoom at the cursor (Shift+wheel scrolls sideways) |
 | Ctrl/Cmd + 0 / 1 / + / − | Fit / 100% / zoom in / zoom out |
 | **Ctrl/Cmd + D** | **Transform Again**: repeats the last move, Alt-drag copy, rotate, scale or Transform-panel action, copy included |
+| **Shift+H** / **Shift+V** | **Flip horizontal** / **Flip vertical**: flip the selection around its own centre (one undo step). Also in the Properties · Transform panel, ◇ Object ▾, and the right-click menu, with **Mirror copy** (a flipped copy sits to the right, or below) |
 | Ctrl/Cmd + Z / Shift+Z (or Y) | Undo / Redo |
 | Ctrl/Cmd + C / V / F | Copy / paste offset / paste in place |
 | Ctrl/Cmd + G / Shift+G | Group / Ungroup (light grouping) |
